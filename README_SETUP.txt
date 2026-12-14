@@ -1,47 +1,38 @@
-OPERATOR OBSERVATION HARVESTER — PAKET GITHUB TERHUBUNG GOOGLE SHEETS
+OPERATOR OBSERVATION HARVESTER — PAKET GITHUB GOOGLE SHEETS (URL SUDAH TERTANAM)
 
-PAKET INI SUDAH SIAP DIUPLOAD KE GITHUB
-Tidak perlu mengedit index.html atau mengganti URL secara manual di kode.
+PAKET INI SIAP DIUPLOAD KE GITHUB. Tidak perlu mengedit HTML atau memasukkan URL Apps Script dari aplikasi.
 
 ISI FOLDER
-- index.html: aplikasi PWA, checklist, 3 kolom tombol kompetensi, dashboard, formula, draft, Excel export, antrean offline, dan koneksi Sheets
+- index.html: aplikasi PWA, checklist, dashboard, formula, draft, Excel export, antrean offline, dan URL Apps Script yang sudah tertanam
 - manifest.json: konfigurasi instalasi PWA
-- service-worker.js: cache/offline
+- service-worker.js: cache/offline (cache versi baru)
 - icon.svg: ikon aplikasi
-- Code.gs: backend Google Apps Script untuk menerima data
+- Code.gs: backend Google Apps Script penerima data
 
-A. BUAT DATABASE GOOGLE SHEETS
-1. Buat Google Spreadsheet baru, misalnya Operator Observation Harvester Database.
-2. Di Spreadsheet, klik Extensions > Apps Script.
-3. Buka Code.gs dari paket ini, copy semua kode, paste di editor Apps Script.
-4. Save project.
-5. Klik Deploy > New deployment > pilih Web app.
-6. Execute as: Me.
-7. Who has access: Anyone jika diizinkan kebijakan organisasi. Untuk data sensitif, gunakan akses organisasi dan kebijakan keamanan yang sesuai.
-8. Klik Deploy dan selesaikan otorisasi.
-9. Copy URL Web App yang berakhiran /exec.
+A. PASTIKAN GOOGLE APPS SCRIPT SUDAH DEPLOY
+1. Di Google Spreadsheet, buka Extensions > Apps Script.
+2. Pastikan kode Code.gs dari paket ini sudah ada dan tersimpan.
+3. Deploy sebagai Web app, Execute as: Me. Atur akses sesuai kebijakan organisasi dan kebutuhan keamanan data.
+4. URL Web App harus sama dengan URL yang sudah tertanam di index.html, berakhiran /exec. Jika deploy menggunakan URL berbeda, paket ini perlu dibuat ulang dengan URL baru.
 
-B. UPLOAD SEKALI KE GITHUB
-1. Buat atau buka repository GitHub.
+B. UPLOAD KE GITHUB
+1. Buka repository GitHub Anda.
 2. Upload seluruh isi folder paket ini ke root repository (index.html, manifest.json, service-worker.js, icon.svg, Code.gs, README_SETUP.txt).
 3. Commit changes.
 4. Buka Settings > Pages.
 5. Pilih deploy from branch, branch main, folder /(root), lalu Save.
 6. Buka URL GitHub Pages setelah publish.
 
-C. SET URL GOOGLE SHEETS DARI DALAM APLIKASI (TANPA EDIT HTML)
-1. Buka aplikasi GitHub Pages.
-2. Di bagian bawah aplikasi, klik tombol ⚙ Konfigurasi Google Sheets.
-3. Paste URL Apps Script Web App /exec yang tadi dicopy.
-4. URL disimpan di browser/perangkat yang sedang digunakan.
-5. Klik Kirim ke Spreadsheet untuk mengirim data observasi.
-6. Untuk paket offline yang tertahan, klik Kirim Data Tertunda saat online.
+C. TES PENGIRIMAN DATA
+1. Buka aplikasi GitHub Pages dan isi data observasi percobaan.
+2. Klik Kirim ke Spreadsheet.
+3. Buka Google Spreadsheet dan periksa sheet bernama Operator Observation Data. Apps Script akan membuat sheet tersebut saat submit pertama jika kodenya sesuai.
+4. Jika data belum terlihat, cek Apps Script > Executions, deployment aktif, izin akses, dan URL deployment.
 
-CATATAN
-- Konfigurasi URL disimpan di localStorage browser perangkat tersebut. Jika buka aplikasi di HP atau browser lain, masukkan URL sekali lagi di perangkat itu.
-- Apps Script akan membuat sheet bernama Operator Observation Data secara otomatis pada submit pertama.
-- Data dikirim satu baris per checklist item, beserta metadata, Pass 1–7, COUNT, RESULT, saran improvement, catatan, Submission ID, dan waktu submit.
-- Submission ID digunakan untuk menghindari baris duplikat saat paket dikirim ulang.
-- Mode fetch no-cors browser tidak dapat membaca balasan server; setelah pengiriman, cek sheet untuk memastikan data benar-benar masuk.
-- Data offline dan draft tersimpan pada browser/perangkat tersebut. Jangan hapus data situs sebelum antrean disinkronkan.
-- PWA service worker aktif melalui HTTPS/GitHub Pages, bukan saat membuka file HTML lokal.
+CATATAN PENTING
+- URL Apps Script sudah tertanam dalam aplikasi. Tidak ada tombol konfigurasi URL dan tidak perlu input URL di browser/perangkat.
+- URL tertanam adalah URL yang diberikan pengguna: https://script.google.com/macros/s/AKfycbyGYJeNXH-U_MdQ4bVDi7Y9Kj6gfGgK3BqgPetP2eJe7hAUNnLRhQUn1kIRH_EhQ7xv/exec
+- Data draft dan antrean offline tersimpan di browser/perangkat itu sendiri.
+- Pengiriman memakai fetch no-cors, sehingga aplikasi tidak bisa membaca balasan server secara langsung. Periksa Spreadsheet untuk memastikan data masuk.
+- Submission ID dipakai oleh Apps Script untuk membantu mencegah duplikasi saat pengiriman ulang.
+- PWA offline service worker berjalan melalui HTTPS/GitHub Pages, bukan saat membuka HTML lokal.

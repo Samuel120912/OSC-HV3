@@ -8,7 +8,7 @@
 <meta name="description" content="Checklist observasi kompetensi operator Harvester, mendukung offline dan sinkronisasi Google Sheets.">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<script>const GOOGLE_SHEETS_CONFIG_KEY="operatorObservationSheetsWebAppUrl";function getGoogleSheetsUrl(){return (localStorage.getItem(GOOGLE_SHEETS_CONFIG_KEY)||"").trim();}</script>
+<script>const GOOGLE_SHEETS_WEB_APP_URL="https://script.google.com/macros/s/AKfycbyGYJeNXH-U_MdQ4bVDi7Y9Kj6gfGgK3BqgPetP2eJe7hAUNnLRhQUn1kIRH_EhQ7xv/exec";function getGoogleSheetsUrl(){return GOOGLE_SHEETS_WEB_APP_URL;}</script>
 <style>
 :root{--navy:#12304a;--blue:#1769aa;--teal:#0f766e;--bg:#f3f6fa;--line:#d8e1eb;--text:#182536;--muted:#64748b}
 *{box-sizing:border-box}
@@ -129,14 +129,13 @@ button.pass-cycle .pass-value{display:block;width:100%;text-align:center;font-si
 <p class="small">Jumlah item berdasarkan formula RESULT pada setiap checklist. Grafik otomatis diperbarui saat Pass berubah.</p>
 <div id="resultCategoryChart" aria-live="polite"></div>
 </section>
-<section class="card"><h2>Status Sinkronisasi</h2><p class="small" id="syncStatus">Data tersimpan lokal. Konfigurasikan URL Google Apps Script untuk mengirim ke Spreadsheet.</p><p class="small" id="pendingCount">Data antrean: 0</p><p class="small">Pengiriman menggunakan Google Apps Script Web App. URL Web App diatur pada konstanta GOOGLE_SHEETS_WEB_APP_URL di bagian head file.</p></section>
+<section class="card"><h2>Status Sinkronisasi</h2><p class="small" id="syncStatus">Aplikasi terhubung ke Google Apps Script. Data dapat dikirim ke Spreadsheet.</p><p class="small" id="pendingCount">Data antrean: 0</p><p class="small">Pengiriman menggunakan Google Apps Script Web App. URL Google Apps Script sudah tertanam di aplikasi; tidak perlu konfigurasi di perangkat.</p></section>
 <div class="toolbar">
 <button class="primary" onclick="exportExcel()">⬇ Export Excel</button>
 <button class="green" onclick="saveDraft()">💾 Simpan Draft</button>
 <button class="dark" onclick="loadDraft()">↻ Buka Draft</button>
 <button class="light" onclick="clearPasses()">Reset Semua Pass</button>
 <button class="danger" onclick="clearForm()">Form Baru</button>
-<button class="light" onclick="configureSheetsUrl()">⚙ Konfigurasi Google Sheets</button>
 <button class="primary" onclick="sendToSheets()">☁ Kirim ke Spreadsheet</button>
 <button class="light" onclick="retryPendingSync()">↻ Kirim Data Tertunda</button>
 <span class="status" id="status">Data belum diekspor</span>
@@ -339,25 +338,16 @@ function getSyncQueue(){try{return JSON.parse(localStorage.getItem(SYNC_QUEUE_KE
 function setSyncQueue(queue){localStorage.setItem(SYNC_QUEUE_KEY,JSON.stringify(queue));updateSyncStatus();}
 function updateSyncStatus(){const q=getSyncQueue();const pending=document.getElementById("pendingCount");const status=document.getElementById("syncStatus");if(pending)pending.textContent=`Data antrean belum terkirim: ${q.length}`;if(status)status.textContent=q.length?`${q.length} paket observasi tersimpan lokal menunggu dikirim.`:"Antrean kosong. Data yang dikirim sudah tersinkron atau belum ada paket kiriman.";}
 function createSubmission(){return {submissionId:(crypto.randomUUID?crypto.randomUUID():"obs-"+Date.now()+"-"+Math.random().toString(16).slice(2)),submittedAt:new Date().toISOString(),metadata:["nama","tanggal","observer","unit","pit","lokasi","operator"].reduce((o,id)=>{o[id]=document.getElementById(id).value;return o;},{}),headers:headers,rows:getRows()};}
-function configureSheetsUrl(){
-  const current=getGoogleSheetsUrl();
-  const value=prompt("Tempel URL Google Apps Script Web App yang berakhiran /exec. URL disimpan di browser/perangkat ini.",current);
-  if(value===null)return;
-  const url=value.trim();
-  if(!url){localStorage.removeItem(GOOGLE_SHEETS_CONFIG_KEY);alert("URL Google Sheets dihapus dari konfigurasi perangkat ini.");updateSyncStatus();return;}
-  if(!/^https:\/\/script\.google\.com\/macros\/s\/[^\s]+\/exec$/.test(url)){alert("URL belum sesuai. Gunakan URL Web App Google Apps Script yang berakhiran /exec.");return;}
-  localStorage.setItem(GOOGLE_SHEETS_CONFIG_KEY,url);alert("URL Google Sheets tersimpan di browser ini. Tidak perlu mengedit HTML.");updateSyncStatus();
-}
 async function sendToSheets(){
   const url=getGoogleSheetsUrl();
-  if(!url){alert("Konfigurasi Google Sheets belum diisi. Klik tombol Konfigurasi Google Sheets lalu tempel URL Web App /exec.");return;}
+  if(!url){alert("URL Google Apps Script belum tersedia di aplikasi.");return;}
   const packet=createSubmission();const queue=getSyncQueue();queue.push(packet);setSyncQueue(queue);
   if(!navigator.onLine){document.getElementById("syncStatus").textContent="Offline: data sudah masuk antrean lokal dan akan dikirim saat online.";alert("Perangkat sedang offline. Data observasi sudah masuk antrean dan tidak hilang.");return;}
   await retryPendingSync();
 }
 async function retryPendingSync(){
   const url=getGoogleSheetsUrl();
-  if(!url){alert("Konfigurasi Google Sheets belum diisi. Klik tombol Konfigurasi Google Sheets lalu tempel URL Web App /exec.");return;}
+  if(!url){alert("URL Google Apps Script belum tersedia di aplikasi.");return;}
   if(!navigator.onLine){document.getElementById("syncStatus").textContent="Offline. Antrean aman tersimpan di perangkat.";return;}
   let queue=getSyncQueue();if(!queue.length){updateSyncStatus();alert("Tidak ada data tertunda untuk dikirim.");return;}
   document.getElementById("syncStatus").textContent="Mengirim antrean ke Google Spreadsheet…";
