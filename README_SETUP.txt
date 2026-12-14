@@ -36,3 +36,5 @@ CATATAN PENTING
 - Pengiriman memakai fetch no-cors, sehingga aplikasi tidak bisa membaca balasan server secara langsung. Periksa Spreadsheet untuk memastikan data masuk.
 - Submission ID dipakai oleh Apps Script untuk membantu mencegah duplikasi saat pengiriman ulang.
 - PWA offline service worker berjalan melalui HTTPS/GitHub Pages, bukan saat membuka HTML lokal.
+
+Update UI: tombol Konfigurasi Google Sheets dan Reset Semua Pass tidak ditampilkan. URL Apps Script tetap tertanam di index.html.
